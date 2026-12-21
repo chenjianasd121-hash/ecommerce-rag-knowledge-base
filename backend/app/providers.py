@@ -167,6 +167,8 @@ class MockEvidenceModel:
             raise ProviderError("generation_unavailable")
         if re.search(r"多久|多长时间|多少[小时天]|何时|什么时候|到账|几天|审批|软件安装", question):
             return Decision("insufficient_evidence")
+        if "纸质退货单" in question and "自提" in question:
+            return self.paper_form_rule(candidates)
         cues = self.topic(question)
         if not cues:
             return Decision("insufficient_evidence")
@@ -185,6 +187,24 @@ class MockEvidenceModel:
             for line in chunk["body"].splitlines() if re.search(body_pattern, line)
         )
         return Decision("answered", quotes)
+
+    @staticmethod
+    def paper_form_rule(candidates):
+        required = None
+        forbidden = None
+        for index, chunk in enumerate(candidates):
+            for line in chunk["body"].splitlines():
+                if "自提" not in line or "纸质退货单" not in line:
+                    continue
+                if "不得" in line:
+                    forbidden = Evidence(index, line.strip())
+                elif "必须" in line:
+                    required = Evidence(index, line.strip())
+        if required and forbidden:
+            return Decision("rule_conflict", (required, forbidden))
+        if required or forbidden:
+            return Decision("answered", (required or forbidden,))
+        return Decision("insufficient_evidence")
 
     @staticmethod
     def topic(question):

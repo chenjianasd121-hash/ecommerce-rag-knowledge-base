@@ -1,16 +1,17 @@
 import json
 import logging
 from time import perf_counter
-from urllib.parse import quote
+from typing import Literal
 from uuid import UUID, uuid4
 
 from fastapi import APIRouter, HTTPException, Request
-from fastapi.responses import Response, StreamingResponse
+from fastapi.responses import StreamingResponse
 from psycopg import Error as DatabaseError
 from pydantic import BaseModel, Field
 
 from .auth import read_actor, session_actor, write_actor
 from .db import vector_literal
+from .documents import source_download
 from .providers import ProviderError
 
 router = APIRouter()
@@ -26,6 +27,12 @@ VISIBLE = """
         OR (d.visibility = 'shop_internal' AND d.shop_id = %(shop)s)
     )))
 """
+CITATION_JOIN = """
+    FROM citations q JOIN chunks c ON c.id = q.chunk_id
+    JOIN document_versions v ON v.id = c.version_id
+    JOIN documents d ON d.id = v.document_id
+"""
+LIVE_CITATION = f"(d.active_version_id = v.id AND {VISIBLE})"
 
 
 class ConversationInput(BaseModel):
@@ -35,6 +42,11 @@ class ConversationInput(BaseModel):
 
 class QuestionInput(BaseModel):
     question: str = Field(min_length=1, max_length=1000)
+
+
+class FeedbackInput(BaseModel):
+    rating: Literal["helpful", "unhelpful"]
+    reason: Literal["incomplete", "irrelevant", "citation_unclear", "other"] | None = None
 
 
 def scope(actor, shop):
@@ -50,6 +62,63 @@ def owned_conversation(conn, actor, conversation_id):
     if not row or (actor["role"] == "merchant" and actor["shop_id"] != row["shop_id"]):
         raise HTTPException(404, "not_found")
     return row
+
+
+def owned_answer(conn, actor, answer_id):
+    row = conn.execute("SELECT conversation_id FROM answers WHERE id = %s", (answer_id,)).fetchone()
+    if not row:
+        raise HTTPException(404, "not_found")
+    return owned_conversation(conn, actor, row["conversation_id"])
+
+
+@router.get("/conversations")
+def list_conversations(shop_id: str, request: Request):
+    actor = read_actor(request)
+    if actor["role"] not in CHAT_ROLES:
+        raise HTTPException(403, "role_forbidden")
+    if actor["role"] == "merchant" and actor["shop_id"] != shop_id:
+        raise HTTPException(404, "not_found")
+    with request.app.state.pool.connection() as conn:
+        return conn.execute(
+            """
+            SELECT t.id, t.shop_id, first_answer.title, latest_answer.updated_at
+            FROM conversations t
+            JOIN LATERAL (SELECT left(question, 70) AS title FROM answers
+                          WHERE conversation_id = t.id ORDER BY created_at, id LIMIT 1) first_answer ON true
+            JOIN LATERAL (SELECT max(created_at) AS updated_at FROM answers
+                          WHERE conversation_id = t.id) latest_answer ON true
+            WHERE t.user_id = %s AND t.role = %s AND t.shop_id = %s
+            ORDER BY latest_answer.updated_at DESC, t.id
+            """, (actor["user_id"], actor["role"], shop_id),
+        ).fetchall()
+
+
+@router.get("/conversations/{conversation_id}/messages")
+def history(conversation_id: UUID, request: Request):
+    actor = read_actor(request)
+    with request.app.state.pool.connection() as conn:
+        conversation = owned_conversation(conn, actor, conversation_id)
+        rows = conn.execute(
+            f"""
+            SELECT a.id AS answer_id, a.question, a.body, a.status, a.mode, a.created_at,
+                   f.rating, f.reason, refs.total, refs.live, refs.citations
+            FROM answers a LEFT JOIN answer_feedback f ON f.answer_id = a.id
+            LEFT JOIN LATERAL (
+                SELECT COUNT(*) AS total, COUNT(*) FILTER (WHERE {LIVE_CITATION}) AS live,
+                       jsonb_agg(jsonb_build_object('id', q.id, 'title', d.title, 'version', v.version,
+                                  'section', c.section, 'source_page', c.source_page) ORDER BY q.ordinal)
+                       FILTER (WHERE {LIVE_CITATION}) AS citations
+                {CITATION_JOIN} WHERE q.answer_id = a.id
+            ) refs ON true
+            WHERE a.conversation_id = %(conversation_id)s ORDER BY a.created_at, a.id
+            """, {**scope(actor, conversation["shop_id"]), "conversation_id": conversation_id},
+        ).fetchall()
+    for row in rows:
+        if row.pop("total") != row.pop("live"):
+            row.update(status="stale", body=None, citations=[])
+        elif row["citations"] is None:
+            row["citations"] = []
+    return {"shop_id": conversation["shop_id"], "messages": rows}
 
 
 @router.post("/conversations", status_code=201)
@@ -102,7 +171,7 @@ def validate_decision(decision, candidates):
             raise ProviderError("generation_unavailable")
         quotes.append(evidence.quote)
         chunk_ids.append(chunk["id"])
-    if decision.status == "rule_conflict" and len(set(chunk_ids)) < 2:
+    if decision.status == "rule_conflict" and len(set(quotes)) < 2:
         raise ProviderError("generation_unavailable")
     prefix = CONFLICT + "\n" if decision.status == "rule_conflict" else ""
     return prefix + "\n".join(dict.fromkeys(quotes)), list(dict.fromkeys(chunk_ids))
@@ -112,7 +181,7 @@ def persist_answer(conn, actor, conversation, question, body, status, mode, chun
     shop = conversation["shop_id"]
     refs = conn.execute(
         f"""
-        SELECT c.id, d.title, v.version, c.section
+        SELECT c.id, d.title, v.version, c.section, c.source_page
         FROM chunks c JOIN document_versions v ON v.id = c.version_id
         JOIN documents d ON d.active_version_id = v.id
         WHERE c.id = ANY(%(ids)s::uuid[]) AND {VISIBLE}
@@ -205,24 +274,24 @@ def ask(conversation_id: UUID, data: QuestionInput, request: Request):
 
 
 def citation_record(conn, actor, answer_id, cid, *, download=False):
-    answer = conn.execute("SELECT conversation_id FROM answers WHERE id = %s", (answer_id,)).fetchone()
-    if not answer:
-        raise HTTPException(404, "not_found")
-    conversation = owned_conversation(conn, actor, answer["conversation_id"])
+    conversation = owned_answer(conn, actor, answer_id)
     columns = "v.filename, v.source" if download else (
-        "d.title, v.version, c.section, c.line_start, c.line_end, c.body AS original"
+        "d.title, v.version, c.section, c.line_start, c.line_end, c.source_page, c.body AS original"
     )
     citation = conn.execute(
         f"""
-        SELECT {columns}
-        FROM citations q JOIN chunks c ON c.id = q.chunk_id
-        JOIN document_versions v ON v.id = c.version_id
-        JOIN documents d ON d.active_version_id = v.id
-        WHERE q.answer_id = %(answer_id)s AND q.id = %(cid)s AND {VISIBLE}
+        WITH all_refs AS MATERIALIZED (
+            SELECT q.id, {LIVE_CITATION} AS live, {columns}
+            {CITATION_JOIN} WHERE q.answer_id = %(answer_id)s
+        )
+        SELECT * FROM all_refs WHERE id = %(cid)s
+        AND NOT EXISTS (SELECT 1 FROM all_refs WHERE live IS DISTINCT FROM true)
         """, {**scope(actor, conversation["shop_id"]), "answer_id": answer_id, "cid": cid},
     ).fetchone()
     if not citation:
         raise HTTPException(404, "not_found")
+    citation.pop("id")
+    citation.pop("live")
     return citation
 
 
@@ -238,6 +307,26 @@ def citation_download(answer_id: UUID, cid: UUID, request: Request):
     actor = read_actor(request)
     with request.app.state.pool.connection() as conn:
         row = citation_record(conn, actor, answer_id, cid, download=True)
-    filename = quote(row["filename"], safe="")
-    return Response(row["source"], media_type="application/octet-stream",
-                    headers={"Content-Disposition": f"attachment; filename*=UTF-8''{filename}"})
+    return source_download(row["filename"], row["source"])
+
+
+@router.post("/answers/{answer_id}/feedback")
+def record_feedback(answer_id: UUID, data: FeedbackInput, request: Request):
+    actor = write_actor(request)
+    if (data.rating == "helpful") != (data.reason is None):
+        raise HTTPException(422, "invalid_feedback")
+    with request.app.state.pool.connection() as conn:
+        conversation = owned_answer(conn, actor, answer_id)
+        stale = conn.execute(
+            f"SELECT 1 {CITATION_JOIN} WHERE q.answer_id = %(answer_id)s"
+            f" AND {LIVE_CITATION} IS DISTINCT FROM true LIMIT 1",
+            {**scope(actor, conversation["shop_id"]), "answer_id": answer_id},
+        ).fetchone()
+        if stale:
+            raise HTTPException(409, "answer_stale")
+        conn.execute(
+            """INSERT INTO answer_feedback (answer_id, rating, reason) VALUES (%s, %s, %s)
+               ON CONFLICT (answer_id) DO UPDATE SET rating = EXCLUDED.rating,
+               reason = EXCLUDED.reason, updated_at = now()""", (answer_id, data.rating, data.reason),
+        )
+    return {"rating": data.rating, "reason": data.reason}

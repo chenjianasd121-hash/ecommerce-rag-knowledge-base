@@ -55,3 +55,10 @@ def seed_accounts(pool, demo_password):
 
 def vector_literal(values):
     return "[" + ",".join(map(str, values)) + "]"
+
+
+def record_audit(conn, actor, document_id, action, previous=None, target=None):
+    conn.execute(
+        """INSERT INTO audit_events (actor, document_id, action, from_version, to_version)
+           VALUES (%s, %s, %s, %s, %s)""", (actor, document_id, action, previous, target),
+    )

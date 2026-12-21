@@ -50,6 +50,7 @@ async function logout() {
   error.value = ''
   try {
     await post('/auth/logout')
+    window.history.replaceState(null, '', '/')
     actor.value = null
     username.value = ''
     setCsrf('')
@@ -87,6 +88,10 @@ async function logout() {
         <div class="demo-accounts">
           <button type="button" class="quiet" @click="username = 'shop-admin.songxi'">填入松溪管理员</button>
           <button type="button" class="quiet" @click="username = 'buyer.demo'">填入买家账号</button>
+          <button type="button" class="quiet" @click="username = 'merchant.songxi'">填入松溪商家</button>
+          <button type="button" class="quiet" @click="username = 'merchant.wugang'">填入雾港商家</button>
+          <button type="button" class="quiet" @click="username = 'platform-admin.demo'">填入平台管理员</button>
+          <button type="button" class="quiet" @click="username = 'shop-admin.wugang'">填入雾港管理员</button>
         </div>
       </form>
       <DocumentPanel v-else-if="isAdmin" :actor="actor" :shops="shops" />

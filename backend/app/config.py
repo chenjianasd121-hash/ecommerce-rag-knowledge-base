@@ -1,6 +1,7 @@
 from dataclasses import dataclass
 from os import getenv
 from pathlib import Path
+from uuid import UUID
 
 from dotenv import load_dotenv
 
@@ -14,6 +15,7 @@ class Settings:
     mode: str
     secure_cookie: bool
     top_k: int
+    mock_index_fail_once_document: UUID | None = None
 
     @classmethod
     def load(cls):
@@ -30,5 +32,7 @@ class Settings:
         top_k = int(getenv("RAG_TOP_K", "8"))
         if not 1 <= top_k <= 30:
             raise ValueError("RAG_TOP_K must be between 1 and 30")
+        fault_target = getenv("RAG_MOCK_INDEX_FAIL_ONCE_DOCUMENT", "").strip()
         return cls(database_url, demo_password, mode,
-                   getenv("SESSION_COOKIE_SECURE", "").lower() == "true", top_k)
+                   getenv("SESSION_COOKIE_SECURE", "").lower() == "true", top_k,
+                   UUID(fault_target) if mode == "mock" and fault_target else None)

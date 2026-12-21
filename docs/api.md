@@ -6,13 +6,13 @@
 | --- | --- |
 | `POST /auth/login`、`POST /auth/logout`、`GET /me` | 登录输入账号和密码，返回会话与可用角色。退出撤销会话。`/me` 返回受权角色、店铺和运行模式。 |
 | `GET /shops` | 返回该角色可选的店铺。 |
-| `GET /conversations`、`POST /conversations` | 列出当前角色和店铺下的本人会话；创建时提交 `role`、`shop_id`。 |
+| `GET /conversations`、`POST /conversations` | 列表传 `shop_id`，只返回该店及当前角色下的本人会话；创建时提交 `role`、`shop_id`。 |
 | `GET /conversations/{id}/messages`、`POST /conversations/{id}/messages` | 读取重新校验后的本人历史；提问提交 `question`，授权后以 SSE 返回状态和答案。 |
 | `GET /answers/{id}/citations/{cid}`、`GET /answers/{id}/citations/{cid}/download` | 引用预览返回文档标题、版本、章节或页码、原文；下载返回所引版本的源文件。 |
 | `POST /answers/{id}/feedback` | 提交本人回答的评价和原因类别。 |
 | `GET /admin/documents`、`POST /admin/documents` | 依管理权限筛选文档；首次上传使用 multipart，输入文件、显示标题、目标范围和店铺标识。 |
 | `GET /admin/documents/{id}/versions`、`POST /admin/documents/{id}/versions` | 查看全部版本或追加待索引版本。 |
-| `GET /admin/versions/{id}`、`GET /admin/versions/{id}/preview` | 查看索引状态、可重试错误码、适用范围及该版本的上传源文件或已解析内容。 |
+| `GET /admin/versions/{id}`、`GET /admin/versions/{id}/preview`、`GET /admin/versions/{id}/download` | 查看索引状态、可重试错误码、适用范围、已解析的原文与页码，下载版本源文件。 |
 | `POST /admin/versions/{id}/retry`、`POST /admin/versions/{id}/publish`、`POST /admin/versions/{id}/unpublish` | 重试失败任务、发布目标版本或下架当前版本。切回旧版时发布目标旧版。 |
 | `GET /admin/audit`、`GET /admin/feedback-summary` | 返回管理范围内的审计和脱敏汇总。 |
 

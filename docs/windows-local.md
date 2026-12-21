@@ -1,4 +1,4 @@
-# Windows 本地启动（第 2 阶段）
+# Windows 本地启动
 
 已有的项目 `.env`、虚拟环境和数据库卷可复用。以下从 PowerShell 的项目根目录开始。
 
@@ -28,6 +28,7 @@ docker compose up -d --wait db
 
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r backend\requirements.lock.txt
+.\.venv\Scripts\python.exe -X utf8 -m backend.app.seed_demo
 
 Push-Location frontend
 npm.cmd ci
@@ -41,10 +42,13 @@ Pop-Location
 
 ## 浏览器演示
 
-1. 用 `shop-admin.songxi` 登录，填写文档标题并选「店铺公开」，上传 `fixtures/rules/songxi-returns-v1.md`。
-2. 等待文档显示「索引就绪」，点击「发布 v1」，确认出现「已生效」。
-3. 退出并用 `buyer.demo` 登录，选松溪店，问「从哪里申请退货？」。展开答案引用，核对 v1 的章节和原文。
-4. 问「软件安装审批多久」及「退货申请多久批准」，核对证据不足与空引用。
+1. 用 `buyer.demo` 登录，分别选择两家店，问「从哪里申请退货？」。展开引用核对各店的步骤。
+2. 分别用 `merchant.songxi` 和 `merchant.wugang` 登录，问「退回验收要登记哪些凭证？」。展开本店原文，提交反馈，再从问答历史打开本人会话。
+3. 用 `shop-admin.songxi` 登录，查看松溪公开资料的生效版本。如当前仅有 v1，可点「上传新版本」并选择 `fixtures/rules/songxi-returns-v2.md`。索引就绪后先用买家检查 v1，再发布 v2，重新提问并核对「两层」切为「三层」。已发布过的版本可切回。阶段验收库已保留发布后的 v2。
+4. 用 `shop-admin.wugang` 登录，可在资料库查看本次实测的 PDF。干净数据库可上传 `fixtures/scenarios/wugang-packing.pdf`，设为店铺公开并发布。买家选雾港店问「退回易碎品需要几层气泡膜？」并展开第 2 页原文。
+5. 在两店的管理端分别打开「审计」与「反馈」；用 `platform-admin.demo` 登录核对平台资料范围。
+
+逢首次运行，预置命令只发布各文档的基线版本，并保留既有发布状态、会话和审计。可选的 v2 草稿、冲突资料与 PDF 由管理员上传。模拟失败复现时，在启动后端前用 `$env:RAG_MOCK_INDEX_FAIL_ONCE_DOCUMENT` 指定预置命令输出的松溪公开文档 ID，再首次追加 v2。该配置只在模拟模式下生效，重试可完成索引。
 
 ## 模型连接探测
 

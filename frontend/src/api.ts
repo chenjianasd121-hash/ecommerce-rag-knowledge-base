@@ -19,17 +19,46 @@ export interface Version {
   version: number
   index_status: 'queued' | 'running' | 'ready' | 'failed'
   index_error: string | null
+  index_attempts: number
+  was_published: boolean
   chunk_count: number
 }
-export interface Citation { id: string; title: string; version: number; section: string }
+export interface Citation { id: string; title: string; version: number; section: string; source_page: number | null }
 export interface Preview {
   title: string
   section: string
   version: number
   line_start: number
   line_end: number
+  source_page: number | null
   original: string
 }
+
+export type Rating = 'helpful' | 'unhelpful'
+export type FeedbackReason = 'incomplete' | 'irrelevant' | 'citation_unclear' | 'other'
+export interface Feedback { rating: Rating; reason: FeedbackReason | null }
+export interface HistoryItem { id: string; shop_id: string; title: string; updated_at: string }
+export interface HistoryMessage {
+  answer_id: string
+  question: string
+  body: string | null
+  status: 'answered' | 'insufficient_evidence' | 'rule_conflict' | 'stale'
+  mode: Mode
+  citations: Citation[]
+  rating: Rating | null
+  reason: FeedbackReason | null
+}
+export interface HistoryResponse { shop_id: string; messages: HistoryMessage[] }
+export interface AuditEvent {
+  id: number; actor: string; title: string; action: string; created_at: string
+  from_version: number | null; to_version: number | null
+}
+export interface FeedbackGroup extends Feedback { mode: Mode; count: number }
+export const feedbackReasons: Record<FeedbackReason, string> = {
+  incomplete: '回答不完整', irrelevant: '与问题无关', citation_unclear: '引用不清楚', other: '其他'
+}
+export const modeLabel = (mode: Mode) => mode === 'mock' ? '模拟模式' : '真实模型'
+export const adminDownload = (versionId: string) => prefix + '/admin/versions/' + versionId + '/download'
 
 const prefix = '/api/v1'
 let csrf = ''
@@ -130,10 +159,20 @@ const errors: Record<string, string> = {
   invalid_request: '请检查输入后重试。',
   not_found: '当前资料无法访问。',
   scope_forbidden: '当前账号无权管理此范围。',
-  invalid_document: '请选择内容非空的 TXT 或 Markdown 文件。',
+  invalid_document: '请选择内容非空的 TXT、Markdown 或文本 PDF 文件。',
   invalid_text_encoding: '请将文件保存为 UTF-8 后重新上传。',
   file_too_large: '文件大小超过 1 MB。',
   version_not_ready: '版本索引尚未就绪。',
+  version_not_failed: '只有索引失败的版本可以重试。',
+  version_not_active: '该版本当前未生效。',
+  answer_stale: '该回答的依据已更新，请重新提问。',
+  invalid_feedback: '请选择反馈原因。',
+  invalid_pdf: '文件不是有效的 PDF。',
+  pdf_no_text: 'PDF 中没有可提取的文字，请上传文本 PDF。',
+  pdf_encrypted: '请上传可直接打开的 PDF。',
+  pdf_page_limit: 'PDF 超过 80 页，请分成多个文件上传。',
+  pdf_parse_failed: 'PDF 解析失败。',
+  simulated_index_failure: '模拟索引故障，可重试。',
   index_failed: '索引失败。',
   invalid_segment_count: '文档无法分段或分段数量超出限制。',
   embedding_unavailable: '嵌入服务暂不可用，请重试。',

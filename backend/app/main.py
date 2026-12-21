@@ -7,9 +7,10 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from . import auth, documents, qa
+from . import auth, documents, qa, reports
 from .config import ROOT, Settings
 from .db import open_database, seed_accounts
+from .indexing import Indexer
 from .providers import make_providers
 
 
@@ -24,7 +25,7 @@ async def lifespan(app):
         pool = open_database(settings.database_url)
         try:
             seed_accounts(pool, settings.demo_password)
-            indexer = documents.Indexer(pool, embeddings)
+            indexer = Indexer(pool, embeddings, settings.mock_index_fail_once_document)
             app.state.settings, app.state.pool = settings, pool
             app.state.embeddings, app.state.model, app.state.indexer = embeddings, model, indexer
             indexer.start()
@@ -71,7 +72,7 @@ def health(request: Request):
     return {"mode": request.app.state.settings.mode, "pgvector": vector["extversion"]}
 
 
-for router in (auth.router, documents.router, qa.router):
+for router in (auth.router, documents.router, qa.router, reports.router):
     app.include_router(router, prefix="/api/v1")
 
 dist = ROOT / "frontend" / "dist"
