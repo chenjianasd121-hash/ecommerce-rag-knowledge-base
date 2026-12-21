@@ -1,0 +1,34 @@
+from dataclasses import dataclass
+from os import getenv
+from pathlib import Path
+
+from dotenv import load_dotenv
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+@dataclass(frozen=True)
+class Settings:
+    database_url: str
+    demo_password: str
+    mode: str
+    secure_cookie: bool
+    top_k: int
+
+    @classmethod
+    def load(cls):
+        load_dotenv(ROOT / ".env")
+        mode = getenv("RAG_MODE", "mock").strip()
+        if mode not in {"mock", "real"}:
+            raise ValueError("RAG_MODE must be mock or real")
+        database_url = getenv("DATABASE_URL", "").strip()
+        if not database_url:
+            raise ValueError("DATABASE_URL is required")
+        demo_password = getenv("DEMO_ACCOUNT_PASSWORD", "")
+        if demo_password and len(demo_password) < 10:
+            raise ValueError("DEMO_ACCOUNT_PASSWORD must contain at least 10 characters")
+        top_k = int(getenv("RAG_TOP_K", "8"))
+        if not 1 <= top_k <= 30:
+            raise ValueError("RAG_TOP_K must be between 1 and 30")
+        return cls(database_url, demo_password, mode,
+                   getenv("SESSION_COOKIE_SECURE", "").lower() == "true", top_k)

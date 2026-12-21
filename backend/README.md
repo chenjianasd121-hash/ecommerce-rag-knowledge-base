@@ -1,3 +1,3 @@
 # 后端
 
-本目录将在第 2 阶段接入 FastAPI、PostgreSQL 和 pgvector。按[数据权限](../docs/access-control.md)、[技术设计](../docs/architecture.md)和 [API 合约](../docs/api.md)实现会话、文档、索引和问答。迁移和种子装载随数据库接入交付。
+本目录提供 FastAPI、PostgreSQL、pgvector、后台索引任务和模型接口。启动时执行 `migrations/` 中的迁移并按配置初始化演示账号。运行命令见 [Windows 本地启动](../docs/windows-local.md)，后续接口范围见 [API 合约](../docs/api.md)。
