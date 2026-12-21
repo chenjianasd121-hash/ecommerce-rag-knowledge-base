@@ -1,0 +1,167 @@
+{
+  "shops": [
+    {
+      "id": "songxi",
+      "name": "松溪"
+    },
+    {
+      "id": "wugang",
+      "name": "雾港"
+    }
+  ],
+  "accounts": [
+    {
+      "id": "buyer.demo",
+      "role": "buyer",
+      "shop": null
+    },
+    {
+      "id": "merchant.songxi",
+      "role": "merchant",
+      "shop": "songxi"
+    },
+    {
+      "id": "merchant.wugang",
+      "role": "merchant",
+      "shop": "wugang"
+    },
+    {
+      "id": "shop-admin.songxi",
+      "role": "shop_admin",
+      "shop": "songxi"
+    },
+    {
+      "id": "shop-admin.wugang",
+      "role": "shop_admin",
+      "shop": "wugang"
+    },
+    {
+      "id": "platform-admin.demo",
+      "role": "platform_admin",
+      "shop": null
+    }
+  ],
+  "documents": [
+    {
+      "id": "platform-returns",
+      "title": "平台退换货公开指引",
+      "visibility": "platform_public",
+      "shop": null,
+      "initial_active": 1,
+      "versions": [
+        {
+          "version": 1,
+          "path": "rules/platform-returns-v1.md"
+        }
+      ]
+    },
+    {
+      "id": "platform-merchant",
+      "title": "平台商家售后手册",
+      "visibility": "platform_merchant",
+      "shop": null,
+      "initial_active": 1,
+      "versions": [
+        {
+          "version": 1,
+          "path": "rules/platform-merchant-v1.txt"
+        }
+      ]
+    },
+    {
+      "id": "songxi-returns",
+      "title": "松溪退换货申请与包装",
+      "visibility": "shop_public",
+      "shop": "songxi",
+      "initial_active": 1,
+      "versions": [
+        {
+          "version": 1,
+          "path": "rules/songxi-returns-v1.md"
+        },
+        {
+          "version": 2,
+          "path": "rules/songxi-returns-v2.md"
+        }
+      ]
+    },
+    {
+      "id": "wugang-returns",
+      "title": "雾港退换货申请与包装",
+      "visibility": "shop_public",
+      "shop": "wugang",
+      "initial_active": 1,
+      "versions": [
+        {
+          "version": 1,
+          "path": "rules/wugang-returns-v1.md"
+        }
+      ]
+    },
+    {
+      "id": "songxi-merchant",
+      "title": "松溪退回验收流程",
+      "visibility": "shop_internal",
+      "shop": "songxi",
+      "initial_active": 1,
+      "versions": [
+        {
+          "version": 1,
+          "path": "rules/songxi-merchant-v1.md"
+        }
+      ]
+    },
+    {
+      "id": "wugang-merchant",
+      "title": "雾港退回验收流程",
+      "visibility": "shop_internal",
+      "shop": "wugang",
+      "initial_active": 1,
+      "versions": [
+        {
+          "version": 1,
+          "path": "rules/wugang-merchant-v1.md"
+        }
+      ]
+    },
+    {
+      "id": "songxi-conflict-required",
+      "title": "松溪自提退回随箱要求甲",
+      "visibility": "shop_public",
+      "shop": "songxi",
+      "initial_active": null,
+      "versions": [
+        {
+          "version": 1,
+          "path": "scenarios/songxi-conflict-required.md"
+        }
+      ]
+    },
+    {
+      "id": "songxi-conflict-prohibited",
+      "title": "松溪自提退回随箱要求乙",
+      "visibility": "shop_public",
+      "shop": "songxi",
+      "initial_active": null,
+      "versions": [
+        {
+          "version": 1,
+          "path": "scenarios/songxi-conflict-prohibited.md"
+        }
+      ]
+    },
+    {
+      "id": "songxi-mixed-content",
+      "title": "松溪寄回记录",
+      "visibility": "shop_public",
+      "shop": "songxi",
+      "initial_active": null,
+      "versions": [
+        {
+          "version": 1,
+          "path": "scenarios/songxi-mixed-content.md"
+        }
+      ]
+    }
+  ]
+}

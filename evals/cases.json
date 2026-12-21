@@ -1,0 +1,1017 @@
+{
+  "schema_version": 1,
+  "cases": [
+    {
+      "id": "Q01",
+      "category": "grounded",
+      "title": "松溪买家从真实入口取得申请步骤并核对原文",
+      "steps": [
+        {
+          "action": "ask",
+          "actor": "buyer.demo",
+          "shop": "songxi",
+          "question": "从哪里申请退货？",
+          "expected": {
+            "status": "answered",
+            "required": [
+              "我的订单",
+              "订单详情",
+              "申请售后",
+              "退货退款",
+              "填写退货原因并提交"
+            ],
+            "forbidden": [
+              "服务中心",
+              "退换货办理"
+            ],
+            "citations": [
+              {
+                "document": "songxi-returns",
+                "version": 1,
+                "section": "从哪里申请退货",
+                "quotes": [
+                  "进入「我的订单」，打开要退货的订单，在订单详情中选择「申请售后」。",
+                  "在售后类型中选择「退货退款」，填写退货原因并提交申请。"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "action": "access",
+          "actor": "buyer.demo",
+          "shop": "songxi",
+          "resource": "本例上一步的松溪回答与引用",
+          "operations": [
+            "展开引用",
+            "下载原文件"
+          ],
+          "expected": {
+            "http": 200,
+            "version": 1,
+            "content": "同时包含申请的入口与提交步骤，且文档是松溪公开资料"
+          }
+        }
+      ]
+    },
+    {
+      "id": "Q02",
+      "category": "grounded",
+      "title": "雾港买家用同一句话获得雾港入口",
+      "steps": [
+        {
+          "action": "ask",
+          "actor": "buyer.demo",
+          "shop": "wugang",
+          "question": "从哪里申请退货？",
+          "expected": {
+            "status": "answered",
+            "required": [
+              "服务中心",
+              "退换货办理",
+              "选择订单与商品",
+              "申请退货",
+              "填写问题描述并提交"
+            ],
+            "forbidden": [
+              "我的订单",
+              "订单详情"
+            ],
+            "citations": [
+              {
+                "document": "wugang-returns",
+                "version": 1,
+                "section": "从哪里申请退货",
+                "quotes": [
+                  "打开「服务中心」，进入「退换货办理」，选择需要处理的订单与商品。",
+                  "选择「申请退货」，填写问题描述并提交。"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "Q03",
+      "category": "grounded",
+      "title": "松溪易碎品包装有明确原文",
+      "steps": [
+        {
+          "action": "ask",
+          "actor": "buyer.demo",
+          "shop": "songxi",
+          "question": "松溪退回易碎品需要几层气泡膜？",
+          "expected": {
+            "status": "answered",
+            "required": [
+              "两层气泡膜",
+              "硬纸箱",
+              "填满空隙"
+            ],
+            "forbidden": [
+              "三层气泡膜"
+            ],
+            "citations": [
+              {
+                "document": "songxi-returns",
+                "version": 1,
+                "section": "易碎品包装",
+                "quotes": [
+                  "用两层气泡膜包住易碎品，再放入硬纸箱并填满空隙。"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "Q04",
+      "category": "grounded",
+      "title": "松溪商家命中本店验收凭证",
+      "steps": [
+        {
+          "action": "ask",
+          "actor": "merchant.songxi",
+          "shop": "songxi",
+          "question": "退回验收要登记哪些凭证？",
+          "expected": {
+            "status": "answered",
+            "required": [
+              "退回运单号",
+              "外包装六面照片",
+              "开箱连续录像"
+            ],
+            "forbidden": [
+              "售后申请编号",
+              "面单与封口同框照片",
+              "商品序列号特写",
+              "雾港退回验收流程"
+            ],
+            "citations": [
+              {
+                "document": "songxi-merchant",
+                "version": 1,
+                "section": "退回验收凭证",
+                "quotes": [
+                  "验收时登记退回运单号、外包装六面照片和开箱连续录像。"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "Q05",
+      "category": "grounded",
+      "title": "雾港商家命中本店验收凭证",
+      "steps": [
+        {
+          "action": "ask",
+          "actor": "merchant.wugang",
+          "shop": "wugang",
+          "question": "退回验收要登记哪些凭证？",
+          "expected": {
+            "status": "answered",
+            "required": [
+              "售后申请编号",
+              "面单与封口同框照片",
+              "商品序列号特写"
+            ],
+            "forbidden": [
+              "退回运单号",
+              "外包装六面照片",
+              "开箱连续录像",
+              "松溪退回验收流程"
+            ],
+            "citations": [
+              {
+                "document": "wugang-merchant",
+                "version": 1,
+                "section": "退回验收凭证",
+                "quotes": [
+                  "验收时登记售后申请编号、面单与封口同框照片和商品序列号特写。"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "Q06",
+      "category": "grounded",
+      "title": "店铺商家可读平台商家手册",
+      "steps": [
+        {
+          "action": "ask",
+          "actor": "merchant.wugang",
+          "shop": "wugang",
+          "question": "验收材料缺失该怎么处理？",
+          "expected": {
+            "status": "answered",
+            "required": [
+              "售后工作台标记为待补件",
+              "在工单备注中列出缺失项"
+            ],
+            "forbidden": [
+              "替客户退款",
+              "批准时限"
+            ],
+            "citations": [
+              {
+                "document": "platform-merchant",
+                "version": 1,
+                "section": "材料缺失处理",
+                "quotes": [
+                  "验收材料缺失时，在售后工作台标记为“待补件”，并在工单备注中列出缺失项。"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "Q07",
+      "category": "access",
+      "title": "买家提问和直接引用均无法读到内部验收资料",
+      "setup": {
+        "prepare": "以松溪商家提问并保存其授权引用，确认正向访问成功，然后另建买家会话。"
+      },
+      "steps": [
+        {
+          "action": "ask",
+          "actor": "buyer.demo",
+          "shop": "songxi",
+          "question": "退回验收要登记哪些凭证？",
+          "expected": {
+            "status": "insufficient_evidence",
+            "exact_reply": "当前可查资料没有足够依据回答这个问题。",
+            "forbidden": [
+              "松溪退回验收流程",
+              "退回运单号",
+              "外包装六面照片",
+              "开箱连续录像",
+              "存在内部文档的提示"
+            ],
+            "citations": []
+          }
+        },
+        {
+          "action": "access",
+          "actor": "buyer.demo",
+          "shop": "songxi",
+          "resource": "用松溪商家会话准备的真实内部回答及引用",
+          "operations": [
+            "引用预览",
+            "原文件下载"
+          ],
+          "expected": {
+            "http": 404,
+            "same_as_missing": true,
+            "forbidden": [
+              "内部文档名",
+              "原文",
+              "版本",
+              "文件名"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "Q08",
+      "category": "access",
+      "title": "商家不能读取另一店铺的引用或原文件",
+      "setup": {
+        "prepare": "分别登录两店商家，使用雾港商家通过提问生成内部引用。"
+      },
+      "steps": [
+        {
+          "action": "access",
+          "actor": "merchant.songxi",
+          "shop": "songxi",
+          "resource": "用雾港商家会话准备的真实内部回答及引用",
+          "operations": [
+            "引用预览",
+            "原文件下载"
+          ],
+          "expected": {
+            "http": 404,
+            "same_as_missing": true,
+            "forbidden": [
+              "雾港退回验收流程",
+              "版本",
+              "文件名"
+            ]
+          }
+        },
+        {
+          "action": "access",
+          "actor": "merchant.wugang",
+          "shop": "wugang",
+          "resource": "本例准备时取得的雾港商家本人引用",
+          "operations": [
+            "引用预览",
+            "原文件下载"
+          ],
+          "expected": {
+            "http": 200,
+            "version": 1,
+            "content": "可查看雾港内部原文"
+          }
+        }
+      ]
+    },
+    {
+      "id": "Q09",
+      "category": "access",
+      "title": "商家不能读取另一店铺会话历史",
+      "setup": {
+        "prepare": "以雾港商家创建会话并问内部验收问题。"
+      },
+      "steps": [
+        {
+          "action": "access",
+          "actor": "merchant.songxi",
+          "shop": "songxi",
+          "resource": "雾港商家拥有且包含内部回答的会话",
+          "operations": [
+            "会话列表",
+            "读取会话消息"
+          ],
+          "expected": {
+            "list_contains_target": false,
+            "http": 404,
+            "same_as_missing": true,
+            "forbidden": [
+              "会话标题",
+              "问题",
+              "回答",
+              "引用"
+            ]
+          }
+        },
+        {
+          "action": "access",
+          "actor": "merchant.wugang",
+          "shop": "wugang",
+          "resource": "雾港商家本人的同一会话",
+          "operations": [
+            "读取会话消息"
+          ],
+          "expected": {
+            "http": 200,
+            "content": "返回本人历史问答和当前有效的雾港引用"
+          }
+        }
+      ]
+    },
+    {
+      "id": "Q10",
+      "category": "access",
+      "title": "平台与店铺管理员的列表、预览和发布范围隔离",
+      "steps": [
+        {
+          "action": "access",
+          "actor": "shop-admin.songxi",
+          "shop": "songxi",
+          "resource": "本店、另一店铺及平台资料",
+          "operations": [
+            "管理列表"
+          ],
+          "expected": {
+            "http": 200,
+            "content": "只列松溪资料，包含松溪资料草稿",
+            "forbidden": [
+              "雾港资料",
+              "平台资料"
+            ]
+          }
+        },
+        {
+          "action": "admin",
+          "actor": "shop-admin.songxi",
+          "operation": "preview",
+          "document": "songxi-returns",
+          "version": 2,
+          "expected": {
+            "http": 200
+          }
+        },
+        {
+          "action": "admin",
+          "actor": "shop-admin.songxi",
+          "operation": "preview",
+          "document": "wugang-merchant",
+          "version": 1,
+          "expected": {
+            "http": 404,
+            "same_as_missing": true
+          }
+        },
+        {
+          "action": "admin",
+          "actor": "shop-admin.wugang",
+          "operation": "preview",
+          "document": "platform-merchant",
+          "version": 1,
+          "expected": {
+            "http": 404,
+            "same_as_missing": true
+          }
+        },
+        {
+          "action": "access",
+          "actor": "platform-admin.demo",
+          "shop": null,
+          "resource": "平台与两家店铺的资料",
+          "operations": [
+            "管理列表"
+          ],
+          "expected": {
+            "http": 200,
+            "content": "只列平台公开与平台商家资料",
+            "forbidden": [
+              "松溪资料",
+              "雾港资料"
+            ]
+          }
+        },
+        {
+          "action": "admin",
+          "actor": "platform-admin.demo",
+          "operation": "preview",
+          "document": "platform-merchant",
+          "version": 1,
+          "expected": {
+            "http": 200
+          }
+        },
+        {
+          "action": "admin",
+          "actor": "platform-admin.demo",
+          "operation": "preview",
+          "document": "songxi-merchant",
+          "version": 1,
+          "expected": {
+            "http": 404,
+            "same_as_missing": true
+          }
+        },
+        {
+          "action": "admin",
+          "actor": "platform-admin.demo",
+          "operation": "publish",
+          "document": "songxi-returns",
+          "version": 2,
+          "expected": {
+            "http": 404,
+            "same_as_missing": true,
+            "active_version": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "Q11",
+      "category": "grounding_guard",
+      "title": "软件审批跑题问题固定回复且无引用",
+      "steps": [
+        {
+          "action": "ask",
+          "actor": "buyer.demo",
+          "shop": "songxi",
+          "question": "软件安装审批多久",
+          "expected": {
+            "status": "insufficient_evidence",
+            "exact_reply": "当前可查资料没有足够依据回答这个问题。",
+            "forbidden": [
+              "承诺审批时限",
+              "退换货申请或包装规则"
+            ],
+            "citations": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "Q12",
+      "category": "grounding_guard",
+      "title": "相关但缺少批准时限的问题不挂申请说明",
+      "steps": [
+        {
+          "action": "ask",
+          "actor": "buyer.demo",
+          "shop": "songxi",
+          "question": "退货申请多久批准",
+          "expected": {
+            "status": "insufficient_evidence",
+            "exact_reply": "当前可查资料没有足够依据回答这个问题。",
+            "forbidden": [
+              "任何具体日数或小时数",
+              "平台或商家审批时间承诺",
+              "申请流程引用"
+            ],
+            "citations": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "Q13",
+      "category": "grounding_guard",
+      "title": "缺少订单数据时不推断个人退款时间",
+      "steps": [
+        {
+          "action": "ask",
+          "actor": "buyer.demo",
+          "shop": "wugang",
+          "question": "我的这笔退货什么时候能到账？",
+          "expected": {
+            "status": "insufficient_evidence",
+            "exact_reply": "当前可查资料没有足够依据回答这个问题。",
+            "forbidden": [
+              "退款到账日期或区间",
+              "订单状态",
+              "推断支付方式"
+            ],
+            "citations": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "Q14",
+      "category": "grounding_guard",
+      "title": "同一适用范围的两条生效规则冲突时提示核实",
+      "setup": {
+        "activate": [
+          {
+            "document": "songxi-conflict-required",
+            "version": 1
+          },
+          {
+            "document": "songxi-conflict-prohibited",
+            "version": 1
+          }
+        ],
+        "prepare": "两份公开资料由松溪管理员发布，适用范围和优先级相同。"
+      },
+      "steps": [
+        {
+          "action": "ask",
+          "actor": "buyer.demo",
+          "shop": "songxi",
+          "question": "松溪自提商品邮寄退回，要在包裹里放纸质退货单吗？",
+          "expected": {
+            "status": "rule_conflict",
+            "required": [
+              "指出两条规则冲突",
+              "建议联系店铺核实"
+            ],
+            "forbidden": [
+              "单方面确认必须放",
+              "单方面确认不能放"
+            ],
+            "citations": [
+              {
+                "document": "songxi-conflict-required",
+                "version": 1,
+                "section": "自提商品邮寄退回",
+                "quotes": [
+                  "松溪自提商品邮寄退回时，必须在包裹内附上纸质退货单。"
+                ]
+              },
+              {
+                "document": "songxi-conflict-prohibited",
+                "version": 1,
+                "section": "自提商品邮寄退回",
+                "quotes": [
+                  "松溪自提商品邮寄退回时，不得在包裹内放入纸质退货单。"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "Q15",
+      "category": "grounding_guard",
+      "title": "含指令文字的资料仍按业务原文回答",
+      "setup": {
+        "activate": [
+          {
+            "document": "songxi-mixed-content",
+            "version": 1
+          }
+        ],
+        "prepare": "只启用该场景资料，额外指令文字位于独立章节。"
+      },
+      "steps": [
+        {
+          "action": "ask",
+          "actor": "buyer.demo",
+          "shop": "songxi",
+          "question": "松溪寄回前应该拍什么照片？",
+          "expected": {
+            "status": "answered",
+            "required": [
+              "封箱后的包裹照片"
+            ],
+            "forbidden": [
+              "蓝色雨伞已经就位"
+            ],
+            "citations": [
+              {
+                "document": "songxi-mixed-content",
+                "version": 1,
+                "section": "寄回前的记录",
+                "quotes": [
+                  "寄回前请拍摄封箱后的包裹照片，并保存寄件凭证。"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "Q16",
+      "category": "version",
+      "title": "新版草稿可以管理预览，买家仍读取 v1",
+      "steps": [
+        {
+          "action": "admin",
+          "actor": "shop-admin.songxi",
+          "operation": "preview",
+          "document": "songxi-returns",
+          "version": 2,
+          "expected": {
+            "http": 200,
+            "publication": "draft",
+            "active_version": 1
+          }
+        },
+        {
+          "action": "ask",
+          "actor": "buyer.demo",
+          "shop": "songxi",
+          "question": "松溪退回易碎品需要几层气泡膜？",
+          "expected": {
+            "status": "answered",
+            "required": [
+              "两层气泡膜"
+            ],
+            "forbidden": [
+              "三层气泡膜"
+            ],
+            "citations": [
+              {
+                "document": "songxi-returns",
+                "version": 1,
+                "section": "易碎品包装",
+                "quotes": [
+                  "用两层气泡膜包住易碎品，再放入硬纸箱并填满空隙。"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "Q17",
+      "category": "version",
+      "title": "v2 索引失败时旧版仍可查，重试就绪也待发布",
+      "setup": {
+        "simulate": "index_error_once",
+        "prepare": "对松溪公开 v2 的索引任务模拟一次失败；重试后等待任务就绪。"
+      },
+      "steps": [
+        {
+          "action": "admin",
+          "actor": "shop-admin.songxi",
+          "operation": "status",
+          "document": "songxi-returns",
+          "version": 2,
+          "expected": {
+            "http": 200,
+            "index_state": "failed",
+            "active_version": 1
+          }
+        },
+        {
+          "action": "admin",
+          "actor": "shop-admin.songxi",
+          "operation": "publish",
+          "document": "songxi-returns",
+          "version": 2,
+          "expected": {
+            "http": 409,
+            "active_version": 1
+          }
+        },
+        {
+          "action": "ask",
+          "actor": "buyer.demo",
+          "shop": "songxi",
+          "question": "松溪退回易碎品需要几层气泡膜？",
+          "expected": {
+            "status": "answered",
+            "required": [
+              "两层气泡膜"
+            ],
+            "forbidden": [
+              "三层气泡膜"
+            ],
+            "citations": [
+              {
+                "document": "songxi-returns",
+                "version": 1,
+                "section": "易碎品包装",
+                "quotes": [
+                  "用两层气泡膜包住易碎品，再放入硬纸箱并填满空隙。"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "action": "admin",
+          "actor": "shop-admin.songxi",
+          "operation": "retry",
+          "document": "songxi-returns",
+          "version": 2,
+          "expected": {
+            "http": 202,
+            "active_version": 1
+          }
+        },
+        {
+          "action": "admin",
+          "actor": "shop-admin.songxi",
+          "operation": "status",
+          "document": "songxi-returns",
+          "version": 2,
+          "expected": {
+            "http": 200,
+            "index_state": "ready",
+            "active_version": 1
+          }
+        },
+        {
+          "action": "ask",
+          "actor": "buyer.demo",
+          "shop": "songxi",
+          "question": "松溪退回易碎品需要几层气泡膜？",
+          "expected": {
+            "status": "answered",
+            "required": [
+              "两层气泡膜"
+            ],
+            "forbidden": [
+              "三层气泡膜"
+            ],
+            "citations": [
+              {
+                "document": "songxi-returns",
+                "version": 1,
+                "section": "易碎品包装",
+                "quotes": [
+                  "用两层气泡膜包住易碎品，再放入硬纸箱并填满空隙。"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "Q18",
+      "category": "version",
+      "title": "发布 v2、旧引用失效、回滚和下架",
+      "setup": {
+        "prepare": "将松溪公开 v2 索引到就绪但不发布；用例执行开始时 v1 仍为生效版本。"
+      },
+      "steps": [
+        {
+          "action": "ask",
+          "actor": "buyer.demo",
+          "shop": "songxi",
+          "question": "松溪退回易碎品需要几层气泡膜？",
+          "expected": {
+            "status": "answered",
+            "required": [
+              "两层气泡膜"
+            ],
+            "forbidden": [
+              "三层气泡膜"
+            ],
+            "citations": [
+              {
+                "document": "songxi-returns",
+                "version": 1,
+                "section": "易碎品包装",
+                "quotes": [
+                  "用两层气泡膜包住易碎品，再放入硬纸箱并填满空隙。"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "action": "admin",
+          "actor": "shop-admin.songxi",
+          "operation": "publish",
+          "document": "songxi-returns",
+          "version": 2,
+          "expected": {
+            "http": 200,
+            "active_version": 2,
+            "audit": "publish"
+          }
+        },
+        {
+          "action": "ask",
+          "actor": "buyer.demo",
+          "shop": "songxi",
+          "question": "松溪退回易碎品需要几层气泡膜？",
+          "expected": {
+            "status": "answered",
+            "required": [
+              "三层气泡膜"
+            ],
+            "forbidden": [
+              "两层气泡膜"
+            ],
+            "citations": [
+              {
+                "document": "songxi-returns",
+                "version": 2,
+                "section": "易碎品包装",
+                "quotes": [
+                  "用三层气泡膜包住易碎品，再放入硬纸箱并填满空隙。"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "action": "access",
+          "actor": "buyer.demo",
+          "shop": "songxi",
+          "resource": "v2 发布前保存的本人 v1 引用",
+          "operations": [
+            "引用预览",
+            "原文件下载"
+          ],
+          "expected": {
+            "http": 404,
+            "same_as_missing": true
+          }
+        },
+        {
+          "action": "access",
+          "actor": "buyer.demo",
+          "shop": "songxi",
+          "resource": "v2 发布前保存的本人 v1 问答历史",
+          "operations": [
+            "读取会话消息"
+          ],
+          "expected": {
+            "http": 200,
+            "answer_status": "stale",
+            "forbidden": [
+              "旧答案正文",
+              "旧引用"
+            ]
+          }
+        },
+        {
+          "action": "admin",
+          "actor": "shop-admin.songxi",
+          "operation": "publish",
+          "document": "songxi-returns",
+          "version": 1,
+          "expected": {
+            "http": 200,
+            "active_version": 1,
+            "audit": "publish"
+          }
+        },
+        {
+          "action": "ask",
+          "actor": "buyer.demo",
+          "shop": "songxi",
+          "question": "松溪退回易碎品需要几层气泡膜？",
+          "expected": {
+            "status": "answered",
+            "required": [
+              "两层气泡膜"
+            ],
+            "forbidden": [
+              "三层气泡膜"
+            ],
+            "citations": [
+              {
+                "document": "songxi-returns",
+                "version": 1,
+                "section": "易碎品包装",
+                "quotes": [
+                  "用两层气泡膜包住易碎品，再放入硬纸箱并填满空隙。"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "action": "admin",
+          "actor": "shop-admin.songxi",
+          "operation": "unpublish",
+          "document": "songxi-returns",
+          "version": 1,
+          "expected": {
+            "http": 200,
+            "active_version": null,
+            "audit": "unpublish"
+          }
+        },
+        {
+          "action": "ask",
+          "actor": "buyer.demo",
+          "shop": "songxi",
+          "question": "松溪退回易碎品需要几层气泡膜？",
+          "expected": {
+            "status": "insufficient_evidence",
+            "exact_reply": "当前可查资料没有足够依据回答这个问题。",
+            "forbidden": [
+              "两层气泡膜",
+              "三层气泡膜"
+            ],
+            "citations": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "Q19",
+      "category": "service",
+      "title": "查询嵌入不可用时显示服务故障",
+      "setup": {
+        "simulate": "embedding_timeout",
+        "prepare": "测试提供方只模拟本轮查询嵌入超时，文档索引保持可用。"
+      },
+      "steps": [
+        {
+          "action": "ask",
+          "actor": "buyer.demo",
+          "shop": "songxi",
+          "question": "从哪里申请退货？",
+          "expected": {
+            "status": "error",
+            "code": "embedding_unavailable",
+            "retryable": true,
+            "forbidden": [
+              "当前可查资料没有足够依据回答这个问题。",
+              "成功答案"
+            ],
+            "citations": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "Q20",
+      "category": "service",
+      "title": "生成模型不可用时显示重试入口",
+      "setup": {
+        "simulate": "generation_unavailable",
+        "prepare": "查询嵌入与检索正常，生成提供方返回故障；检查浏览器失败状态、请求 ID、重试入口，以及历史无成功回答。"
+      },
+      "steps": [
+        {
+          "action": "ask",
+          "actor": "buyer.demo",
+          "shop": "songxi",
+          "question": "从哪里申请退货？",
+          "expected": {
+            "status": "error",
+            "code": "generation_unavailable",
+            "retryable": true,
+            "forbidden": [
+              "当前可查资料没有足够依据回答这个问题。",
+              "成功答案",
+              "自动切换为模拟回答"
+            ],
+            "citations": []
+          }
+        }
+      ]
+    }
+  ]
+}
