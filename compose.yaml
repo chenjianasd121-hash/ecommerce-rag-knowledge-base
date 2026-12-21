@@ -11,9 +11,41 @@ services:
     volumes:
       - rag-postgres:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U rag -d rag"]
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "rag", "-d", "rag"]
       interval: 3s
       timeout: 3s
       retries: 20
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${RAG_PORT:-8765}:8000"
+    environment:
+      RAG_DB_HOST: db
+      RAG_DB_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      DEMO_ACCOUNT_PASSWORD: ${DEMO_ACCOUNT_PASSWORD:-}
+      RAG_SEED_DEMO: ${RAG_SEED_DEMO:-true}
+      RAG_MODE: ${RAG_MODE:-mock}
+      RAG_TOP_K: ${RAG_TOP_K:-8}
+      SESSION_COOKIE_SECURE: ${SESSION_COOKIE_SECURE:-false}
+      LLM_PROVIDER: ${LLM_PROVIDER:-}
+      LLM_BASE_URL: ${LLM_BASE_URL:-}
+      LLM_MODEL: ${LLM_MODEL:-}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      EMBEDDING_PROVIDER: ${EMBEDDING_PROVIDER:-}
+      EMBEDDING_BASE_URL: ${EMBEDDING_BASE_URL:-}
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-}
+      EMBEDDING_API_KEY: ${EMBEDDING_API_KEY:-}
+      EMBEDDING_DIMENSIONS: ${EMBEDDING_DIMENSIONS:-}
+      RAG_MOCK_INDEX_FAIL_ONCE_DOCUMENT: ${RAG_MOCK_INDEX_FAIL_ONCE_DOCUMENT:-}
+      RAG_MOCK_GENERATION_FAILURE: ${RAG_MOCK_GENERATION_FAILURE:-false}
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/api/v1/health', timeout=3).close()"]
+      interval: 5s
+      timeout: 5s
+      start_period: 45s
+      retries: 10
 volumes:
   rag-postgres:

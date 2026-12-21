@@ -72,30 +72,35 @@ def publish_baseline(pool, document_id, actor, profile):
     raise TimeoutError("Demo baseline index is still pending")
 
 
+def seed_fixture_documents(pool, indexer):
+    catalog = json.loads((FIXTURES / "catalog.json").read_text(encoding="utf-8"))
+    for document in catalog["documents"]:
+        if document["initial_active"] is None:
+            continue
+        shop = document["shop"]
+        actor = {"user_id": f"shop-admin.{shop}" if shop else "platform-admin.demo",
+                 "role": "shop_admin" if shop else "platform_admin", "shop_id": shop}
+        with pool.connection() as conn:
+            conn.execute("SELECT pg_advisory_xact_lock(78021825)")
+            doc_id = seed_document(conn, document, actor)
+        indexer.wake()
+        result = publish_baseline(pool, doc_id, actor, indexer.embeddings.profile)
+        yield document["id"], doc_id, result
+
+
 def main():
     settings = Settings.load()
     if not settings.demo_password:
         raise ValueError("Set DEMO_ACCOUNT_PASSWORD to provision the local demo accounts")
     embeddings, _ = make_providers(settings.mode)
-    catalog = json.loads((FIXTURES / "catalog.json").read_text(encoding="utf-8"))
     pool = open_database(settings.database_url)
     try:
         seed_accounts(pool, settings.demo_password)
         indexer = Indexer(pool, embeddings)
         indexer.start()
         try:
-            for document in catalog["documents"]:
-                if document["initial_active"] is None:
-                    continue
-                shop = document["shop"]
-                actor = {"user_id": f"shop-admin.{shop}" if shop else "platform-admin.demo",
-                         "role": "shop_admin" if shop else "platform_admin", "shop_id": shop}
-                with pool.connection() as conn:
-                    conn.execute("SELECT pg_advisory_xact_lock(78021825)")
-                    doc_id = seed_document(conn, document, actor)
-                indexer.wake()
-                result = publish_baseline(pool, doc_id, actor, embeddings.profile)
-                print(f"{document['id']} {doc_id} {result}")
+            for key, doc_id, result in seed_fixture_documents(pool, indexer):
+                print(f"{key} {doc_id} {result}")
         finally:
             indexer.stop()
     finally:

@@ -4,6 +4,7 @@ from pathlib import Path
 from uuid import UUID
 
 from dotenv import load_dotenv
+from psycopg.conninfo import make_conninfo
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -23,7 +24,10 @@ class Settings:
         mode = getenv("RAG_MODE", "mock").strip()
         if mode not in {"mock", "real"}:
             raise ValueError("RAG_MODE must be mock or real")
-        database_url = getenv("DATABASE_URL", "").strip()
+        database_host = getenv("RAG_DB_HOST", "").strip()
+        database_url = (make_conninfo(host=database_host, user="rag", dbname="rag",
+                                      password=getenv("RAG_DB_PASSWORD", ""))
+                        if database_host else getenv("DATABASE_URL", "").strip())
         if not database_url:
             raise ValueError("DATABASE_URL is required")
         demo_password = getenv("DEMO_ACCOUNT_PASSWORD", "")

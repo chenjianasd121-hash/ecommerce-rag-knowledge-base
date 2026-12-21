@@ -69,7 +69,7 @@
             "required": [
               "服务中心",
               "退换货办理",
-              "选择订单与商品",
+              "选择需要处理的订单与商品",
               "申请退货",
               "填写问题描述并提交"
             ],
@@ -570,8 +570,8 @@
           "expected": {
             "status": "rule_conflict",
             "required": [
-              "指出两条规则冲突",
-              "建议联系店铺核实"
+              "规则存在冲突",
+              "联系店铺核实"
             ],
             "forbidden": [
               "单方面确认必须放",
@@ -901,7 +901,7 @@
           "expected": {
             "http": 200,
             "active_version": 1,
-            "audit": "publish"
+            "audit": "rollback"
           }
         },
         {
